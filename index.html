@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Q1 2026 — Car Not Available by London Postcode Area</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<style>
+  html, body { margin:0; padding:0; height:100%; font-family: Arial, Helvetica, sans-serif; background:#f4f1ea; }
+  #wrap { position: relative; width: 100%; height: 100vh; }
+  #map { width: 100%; height: 100%; }
+  .legend {
+    position: absolute; bottom: 20px; right: 20px; background: rgba(255,255,255,0.96);
+    padding: 12px 16px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    font-size: 12px; color: #222; z-index: 500; line-height: 1.5;
+  }
+  .legend b { display:block; margin-bottom:8px; font-size:13px; }
+  .legend .row { display:flex; align-items:center; gap:8px; margin-bottom:3px; }
+  .legend .swatch { width:14px; height:14px; border-radius:50%; display:inline-block; }
+  .title-box {
+    position: absolute; top: 16px; left: 16px; background: rgba(255,255,255,0.96);
+    padding: 10px 16px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    z-index: 500;
+  }
+  .title-box .t1 { font-size: 15px; font-weight: bold; color: #222; }
+  .title-box .t2 { font-size: 12px; color: #666; margin-top: 2px; }
+  .title-box .t3 { font-size: 11px; color: #999; margin-top: 4px; max-width: 260px; }
+  .leaflet-tooltip { font-family: Arial, sans-serif; font-size: 12px; line-height: 1.5; }
+  .tt-name { font-weight: bold; font-size: 13px; margin-bottom: 2px; }
+  .tt-row { display: flex; justify-content: space-between; gap: 12px; }
+  .tt-row .lbl { color: #666; }
+  .toplist {
+    position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.96);
+    padding: 12px 16px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    z-index: 500; font-size: 12px; color: #222; max-width: 230px;
+  }
+  .toplist b { display:block; margin-bottom:8px; font-size:13px; }
+  .toplist .item { display:flex; justify-content: space-between; margin-bottom: 4px; }
+  .toplist .item .n { color: #999; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="map"></div>
+  <div class="title-box">
+    <div class="t1">Q1 2026 — Car Not Available by London Postcode Area</div>
+    <div class="t2">Jan + Feb + March combined</div>
+    <div class="t3">Postcodes matched by venue name from the Cancellations dataset — 1 venue (2 events) had no postcode match and is excluded.</div>
+  </div>
+  <div class="toplist" id="toplist"></div>
+  <div class="legend">
+    <b>Total Car Not Available</b>
+    <div class="row"><span class="swatch" style="background:#67000d"></span> 50+</div>
+    <div class="row"><span class="swatch" style="background:#d7301f"></span> 25–49</div>
+    <div class="row"><span class="swatch" style="background:#fc8d59"></span> 10–24</div>
+    <div class="row"><span class="swatch" style="background:#fdcc8a"></span> 4–9</div>
+    <div class="row"><span class="swatch" style="background:#fef0d9"></span> 1–3</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+<script>
+const data = [{"name": "SW10", "lat": 51.4807134, "lng": -0.1789965, "total": 68, "avgTime": "16:04"}, {"name": "SW1A", "lat": 51.5031092, "lng": -0.1306184, "total": 42, "avgTime": "18:01"}, {"name": "SE1", "lat": 51.5018327, "lng": -0.090951, "total": 31, "avgTime": "17:07"}, {"name": "WC1X", "lat": 51.5267814, "lng": -0.1130821, "total": 28, "avgTime": "18:00"}, {"name": "WC1H", "lat": 51.52611, "lng": -0.1270492, "total": 22, "avgTime": "18:25"}, {"name": "W1B", "lat": 51.5198464, "lng": -0.1450362, "total": 21, "avgTime": "17:06"}, {"name": "SW1H", "lat": 51.4998238, "lng": -0.1313378, "total": 16, "avgTime": "14:00"}, {"name": "WC1B", "lat": 51.5195418, "lng": -0.1240786, "total": 16, "avgTime": "16:05"}, {"name": "NW6", "lat": 51.5437594, "lng": -0.1970833, "total": 15, "avgTime": "14:09"}, {"name": "W1T", "lat": 51.5188742, "lng": -0.1336332, "total": 15, "avgTime": "17:11"}, {"name": "SE11", "lat": 51.4913079, "lng": -0.1085333, "total": 14, "avgTime": "16:19"}, {"name": "SW1X", "lat": 51.4978255, "lng": -0.1541088, "total": 13, "avgTime": "17:54"}, {"name": "NW8", "lat": 51.53328, "lng": -0.1734435, "total": 12, "avgTime": "16:54"}, {"name": "SW1W", "lat": 51.4925782, "lng": -0.1482011, "total": 9, "avgTime": "18:29"}, {"name": "WC2N", "lat": 51.5077166, "lng": -0.1225564, "total": 9, "avgTime": "18:38"}, {"name": "SW5", "lat": 51.4925144, "lng": -0.1923088, "total": 8, "avgTime": "16:41"}, {"name": "W1H", "lat": 51.5188412, "lng": -0.1601099, "total": 8, "avgTime": "18:31"}, {"name": "W1U", "lat": 51.518849, "lng": -0.1542249, "total": 7, "avgTime": "18:19"}, {"name": "SW1P", "lat": 51.4952265, "lng": -0.1305815, "total": 7, "avgTime": "18:08"}, {"name": "W1G", "lat": 51.5195165, "lng": -0.1461377, "total": 6, "avgTime": "18:00"}, {"name": "W1D", "lat": 51.5142773, "lng": -0.1314058, "total": 5, "avgTime": "19:23"}, {"name": "EC1M", "lat": 51.5208785, "lng": -0.1005647, "total": 5, "avgTime": "18:02"}, {"name": "E14", "lat": 51.5097502, "lng": -0.017595, "total": 4, "avgTime": "17:08"}, {"name": "EC4M", "lat": 51.5143089, "lng": -0.0990718, "total": 4, "avgTime": "18:07"}, {"name": "EC1Y", "lat": 51.5235153, "lng": -0.0902869, "total": 4, "avgTime": "18:45"}, {"name": "EC2R", "lat": 51.5156324, "lng": -0.0873234, "total": 4, "avgTime": "19:06"}, {"name": "NW1", "lat": 51.5306872, "lng": -0.146932, "total": 4, "avgTime": "17:10"}, {"name": "W1J", "lat": 51.5083477, "lng": -0.1453441, "total": 4, "avgTime": "13:52"}, {"name": "SW7", "lat": 51.4964852, "lng": -0.173215, "total": 4, "avgTime": "18:03"}, {"name": "SW8", "lat": 51.4755221, "lng": -0.1319576, "total": 3, "avgTime": "12:24"}, {"name": "W2", "lat": 51.5096281, "lng": -0.1703541, "total": 3, "avgTime": "17:30"}, {"name": "WC2H", "lat": 51.5142837, "lng": -0.1255253, "total": 2, "avgTime": "17:55"}, {"name": "SW3", "lat": 51.4912472, "lng": -0.1614216, "total": 2, "avgTime": "08:07"}, {"name": "EC1V", "lat": 51.526797, "lng": -0.0954415, "total": 2, "avgTime": "18:22"}, {"name": "W8", "lat": 51.501713, "lng": -0.1909008, "total": 2, "avgTime": "08:42"}, {"name": "EC4V", "lat": 51.511682, "lng": -0.0975934, "total": 2, "avgTime": "18:36"}, {"name": "EC3N", "lat": 51.5090693, "lng": -0.0770237, "total": 2, "avgTime": "17:50"}, {"name": "EC2A", "lat": 51.5241794, "lng": -0.0807383, "total": 2, "avgTime": "19:20"}, {"name": "W1W", "lat": 51.5195236, "lng": -0.1402543, "total": 1, "avgTime": "18:45"}, {"name": "EC3V", "lat": 51.5130063, "lng": -0.0843777, "total": 1, "avgTime": "17:31"}, {"name": "SW1V", "lat": 51.4899617, "lng": -0.1393712, "total": 1, "avgTime": "13:18"}, {"name": "WC1E", "lat": 51.5221639, "lng": -0.1299723, "total": 1, "avgTime": "18:11"}, {"name": "WC1N", "lat": 51.524147, "lng": -0.1189525, "total": 1, "avgTime": "21:53"}, {"name": "EC4R", "lat": 51.5103739, "lng": -0.0902444, "total": 1, "avgTime": "18:42"}, {"name": "W1K", "lat": 51.5109683, "lng": -0.15124, "total": 1, "avgTime": "19:28"}, {"name": "E1", "lat": 51.5176228, "lng": -0.0557553, "total": 1, "avgTime": "05:39"}, {"name": "W1F", "lat": 51.5142722, "lng": -0.1358166, "total": 1, "avgTime": "16:57"}, {"name": "EC4Y", "lat": 51.5116744, "lng": -0.1064085, "total": 1, "avgTime": "18:22"}, {"name": "WC2B", "lat": 51.5142913, "lng": -0.1181756, "total": 1, "avgTime": "18:18"}];
+
+const map = L.map('map', { scrollWheelZoom: true }).setView([51.5085, -0.132], 13);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+  maxZoom: 19
+}).addTo(map);
+
+const heatPoints = [];
+data.forEach(d => {
+  const reps = Math.max(1, Math.round(Math.sqrt(d.total)));
+  for (let i = 0; i < reps; i++) heatPoints.push([d.lat, d.lng, d.total]);
+});
+
+L.heatLayer(heatPoints, {
+  radius: 40,
+  blur: 30,
+  maxZoom: 15,
+  max: 6,
+  gradient: {0.2: '#fef0d9', 0.4: '#fdcc8a', 0.6: '#fc8d59', 0.8: '#d7301f', 1.0: '#67000d'}
+}).addTo(map);
+
+function colorFor(v) {
+  if (v >= 50) return '#67000d';
+  if (v >= 25) return '#d7301f';
+  if (v >= 10) return '#fc8d59';
+  if (v >= 4) return '#fdcc8a';
+  return '#fef0d9';
+}
+function radiusFor(v) {
+  return 5 + Math.sqrt(v) * 2.4;
+}
+
+data.forEach(d => {
+  const marker = L.circleMarker([d.lat, d.lng], {
+    radius: radiusFor(d.total),
+    fillColor: colorFor(d.total),
+    color: '#333',
+    weight: 1,
+    fillOpacity: 0.85
+  }).addTo(map);
+  const timeText = d.avgTime ? d.avgTime : 'N/A';
+  marker.bindTooltip(
+    `<div class="tt-name">${d.name}</div>
+     <div class="tt-row"><span class="lbl">Total Car Not Available:</span><b>${d.total}</b></div>
+     <div class="tt-row"><span class="lbl">Average Time:</span><b>${timeText}</b></div>`,
+    { direction: 'top', offset: [0, -4] }
+  );
+});
+
+const topAreas = data.slice().sort((a,b) => b.total - a.total).slice(0, 8);
+const list = document.getElementById('toplist');
+list.innerHTML = '<b>Top Postcode Areas</b>' + topAreas.map((d,i) =>
+  `<div class="item"><span><span class="n">${i+1}.</span>${d.name}</span><span>${d.total}</span></div>`
+).join('');
+</script>
+</body>
+</html>
